@@ -1,7 +1,6 @@
 ---
 name: project-context
-description: Gather focused, code-verified project context for the user's task before planning or implementation. Use only when explicitly requested.
-disable-model-invocation: true
+description: Gather focused, code-verified project context before planning or implementing work in an unfamiliar area of a project. Use when the task touches code, features, or workflows whose structure and conventions are not yet understood in this session.
 ---
 
 # Project Context

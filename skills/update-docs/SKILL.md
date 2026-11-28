@@ -1,7 +1,6 @@
 ---
 name: update-docs
-description: Update existing repository documentation after a completed code change. Use when explicitly requested to bring affected guides, references, and examples in line with the implementation.
-disable-model-invocation: true
+description: Update the documentation affected by a completed code change. Use after finishing a change that alters setup, behavior, configuration, public interfaces, or file locations, to bring guides, references, and examples in line with the implementation.
 ---
 
 # Update Docs

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Claude Code PreToolUse hook. Requires Git Bash and Node.js on Windows.
 # Register with matcher ".*"; invoke with bash and the quoted absolute path.
-# Policy: ask before operations naming .env* or .dev.vars* files.
+# Policy: deny operations naming .env* or .dev.vars* files. Deny applies in
+# every permission mode, including auto mode, which approves "ask" results.
 # Exempt templates: .env[.<name>].example/sample/template and equivalent
 # .dev.vars templates. Exemptions are naming conventions, not secret scans.
-# Uses Claude Code's approval flow; never auto-approves unmatched operations.
+# Inputs it cannot validate fall back to Claude Code's approval flow ("ask").
+# Never auto-approves unmatched operations.
 # Scope: explicit file paths, Glob patterns, and heuristic shell inspection.
 # Not a sandbox: indirect scripts, broad directory reads/searches, hard links,
 # shell expansion and non-tool context ingestion are not fully covered.
@@ -22,15 +24,17 @@ exec node -e "$(cat <<'NODE'
 const fs = require("node:fs");
 const path = require("node:path");
 
-function ask(reason) {
+function decide(permissionDecision, reason) {
   process.stdout.write(JSON.stringify({
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
-      permissionDecision: "ask",
+      permissionDecision,
       permissionDecisionReason: reason
     }
   }) + "\n");
 }
+
+const DENY_NOTE = " Ask the user to handle this file themselves.";
 
 function protectedName(value) {
   // Handle both separators even when inspecting Windows paths on Unix.
@@ -100,7 +104,7 @@ function main() {
     targets.push(input.pattern);
   }
   if (targets.some(target => protectedPath(target, payload.cwd))) {
-    ask("This operation targets a protected environment file. Approve only if this specific access is intended.");
+    decide("deny", "This operation targets a protected environment file." + DENY_NOTE);
     return;
   }
 
@@ -113,7 +117,7 @@ function main() {
       .map(match => match[1] ?? match[2]);
     const tokens = command.split(/[\s<>"'`=;|&(),]+/).filter(Boolean);
     if ([...quoted, ...tokens].some(token => protectedPath(token, payload.cwd))) {
-      ask("This shell command appears to reference a protected environment file. Review the complete command before approving.");
+      decide("deny", "This shell command appears to reference a protected environment file." + DENY_NOTE);
     }
   }
 }
@@ -121,7 +125,7 @@ function main() {
 try {
   main();
 } catch (_) {
-  ask("The sensitive-file guard could not validate this operation. Review it manually before approving.");
+  decide("ask", "The sensitive-file guard could not validate this operation. Review it manually before approving.");
 }
 NODE
 )"

@@ -1,6 +1,6 @@
 ---
 name: research
-description: Investigate questions using repository code, documentation, or web sources. Use when a task requires evidence gathering, comparison, or verification beyond a straightforward lookup.
+description: Investigate questions that require evidence from repository code, documentation, or web sources. Use when an answer or decision depends on gathering, comparing, or verifying evidence beyond a straightforward lookup.
 ---
 
 # Research
