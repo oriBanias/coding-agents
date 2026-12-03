@@ -1,4 +1,4 @@
-# Coding Agents (written by Codex)
+# Coding Agents
 
 A personal toolkit of reusable agents, skills, hooks, prompts, and configurations for AI-assisted software development.
 
